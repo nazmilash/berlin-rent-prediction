@@ -62,10 +62,22 @@ def load_and_prepare_data():
     print_progress(f"Dropping {len(high_missing)} columns with >80% missing")
     df = df.drop(columns=high_missing)
     
-    # Drop ID columns
-    id_cols = ['obid', 'blid', 'gid2019', 'kid2019', 'spell', 'dataset_version']
+    # Drop ID columns, but carefully keep geo-location columns (plz, blid, kid2019)
+    id_cols = ['obid', 'gid2019', 'spell', 'dataset_version']
     id_cols = [col for col in id_cols if col in df.columns]
     df = df.drop(columns=id_cols)
+    
+    # Ensure geo location columns are treated properly (convert to string for categorical encoding if few unique, else frequency encoding)
+    for geo_col in ['blid', 'kid2019', 'plz']:
+        if geo_col in df.columns:
+            # We want to use geo_col, but if it has too many unique values, one-hot encoding will explode.
+            # Convert to string to treat as categorical. Frequency encoding for high cardinality.
+            df[geo_col] = df[geo_col].astype(str)
+            if df[geo_col].nunique() > 50:
+                # Frequency encode high cardinality geo-locations
+                freq = df[geo_col].value_counts(normalize=True)
+                df[f'{geo_col}_freq'] = df[geo_col].map(freq)
+                df = df.drop(columns=[geo_col])
     
     # Separate target
     y = df['mietekalt'].copy()

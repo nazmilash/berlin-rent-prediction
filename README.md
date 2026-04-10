@@ -33,11 +33,15 @@ The pipeline simultaneously trains and optimizes **five distinct architectures**
 
 ---
 
-## 🛡️ Critical Insight: Detecting Data Leakage
+## 🛡️ Critical Insight 1: Detecting Data Leakage
 One of the most significant technical achievements was identifying a **Data Leakage** vulnerability. 
 *   **The Discovery**: Initial models showed a "perfect" RMSE of €7.00. 
 *   **The Audit**: I traced this back to the `rent_sqm` feature. Since `rent_sqm = rent / area`, the model was essentially solving a math equation rather than learning market patterns.
 *   **The Solution**: I automated the exclusion of this variable to ensure the model's **causal integrity** and real-world applicability. This shifted the focus to *honest* variables like `wohnflaeche` (area) and `baujahr` (year built).
+
+## 📍 Critical Insight 2: Geo-location for Accuracy (MSE Improvements)
+*   **The Challenge**: Rent prices are heavily influenced by the location of the apartment. Ignoring location significantly hurts the overall predictive accuracy and Mean Squared Error (MSE).
+*   **The Solution**: Integrated key geographic identifiers (like `plz` - zip code, `blid` - state, and `kid2019` - county) directly into the model. By implementing frequency encoding for high-cardinality location variables, the model accurately captures the premium associated with certain regions and significantly reduces the prediction MSE.
 
 ---
 
